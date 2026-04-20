@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>املاین - پلتفرم نهایی قرارداد املاک</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn-font@v33.003/dist/font-face.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Vazirmatn', sans-serif; background: linear-gradient(135deg, #f0fdfa, #f9fafb); min-height: 100vh; padding: 20px; color: #111827; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    h1 { color: #0d9488; font-size: 3rem; margin-bottom: 10px; text-align: center; }
+    h2 { color: #111; margin-bottom: 15px; }
+    .hero { text-align: center; margin-bottom: 40px; }
+    .subtitle { color: #666; font-size: 1.3rem; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 30px 0; }
+    .card { background: white; padding: 25px; border-radius: 16px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.1); transition: all 0.3s; border: 1px solid #e2e8f0; }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
+    .card-icon { font-size: 3rem; margin-bottom: 15px; }
+    .card-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 8px; }
+    .card-desc { color: #64748b; font-size: 0.9rem; }
+    .btn { display: inline-block; background: #0d9488; color: white; padding: 15px 30px; border-radius: 10px; text-decoration: none; margin: 10px; font-size: 1rem; font-weight: 500; transition: background 0.3s; }
+    .btn:hover { background: #14b8a6; }
+    .btn-secondary { background: #f1f5f9; color: #0f172a; border: 1px solid #e2e8f0; }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin: 40px 0; }
+    .feature { background: #f0fdfa; padding: 20px; border-radius: 12px; text-align: center; border: 1px solid #ccfbf1; }
+    .feature-icon { font-size: 2rem; margin-bottom: 10px; }
+    .feature-title { font-weight: 600; margin-bottom: 5px; }
+    .feature-desc { font-size: 0.85rem; color: #64748b; }
+    .status-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 20px 0; }
+    .status { padding: 8px 12px; border-radius: 20px; color: white; font-size: 0.8rem; text-align: center; }
+    .status-draft { background: #94a3b8; }
+    .status-active { background: #22c55e; }
+    .status-pending { background: #f59e0b; }
+    .status-expired { background: #ef4444; }
+    .status-completed { background: #6b7280; }
+    .dark-toggle { position: fixed; top: 20px; left: 20px; background: white; padding: 12px; border-radius: 50%; box-shadow: 0 4px 12px rgba(0,0,0,0.1); cursor: pointer; font-size: 1.5rem; border: 2px solid #e2e8f0; }
+    body.dark { background: linear-gradient(135deg, #042f2e, #0f172a); color: #f8fafc; }
+    body.dark .card { background: #1e293b; border-color: #334155; }
+    body.dark .feature { background: #134e4a; border-color: #0f766e; }
+    body.dark .btn-secondary { background: #334155; color: #f8fafc; }
+    .server-info { background: #fef3c7; border: 1px solid #f59e0b; padding: 20px; border-radius: 12px; margin: 30px 0; text-align: center; }
+    .server-info h3 { color: #92400e; margin-bottom: 10px; }
+    .server-info p { color: #78350f; }
+    @media (max-width: 768px) { .grid { grid-template-columns: repeat(2, 1fr); } .features { grid-template-columns: repeat(2, 1fr); } .status-grid { grid-template-columns: repeat(3, 1fr); } }
+  </style>
+</head>
+<body>
+  <button class="dark-toggle" onclick="document.body.classList.toggle('dark')">🌙</button>
+  
+  <div class="container">
+    <div class="hero">
+      <h1>املاین 🏠</h1>
+      <p class="subtitle">پلتفرم نهایی قرارداد املاک ایران - نسخه ۱.۰</p>
+      <p style="color: #64748b; font-size: 1rem; margin-bottom: 20px;">طراحی شده با ۲۰ موتور، ۲۷ وضعیت، و ۱۷ مرحله ویزارد</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-icon">📝</div>
+        <div class="card-title">قرارداد جدید</div>
+        <div class="card-desc">ایجاد قرارداد با ویزارد ۱۷ مرحله‌ای</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📋</div>
+        <div class="card-title">قراردادها</div>
+        <div class="card-desc">مدیریت و پیگیری قراردادهای شما</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🧮</div>
+        <div class="card-title">ماشین حساب</div>
+        <div class="card-desc">محاسبه آنلاین کمیسیون</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">💼</div>
+        <div class="card-title">ثبت نیاز</div>
+        <div class="card-desc">ارسال درخواست ملکی</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🎧</div>
+        <div class="card-title">پشتیبانی</div>
+        <div class="card-desc">تماس با تیم املاین</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚙️</div>
+        <div class="card-title">تنظیمات</div>
+        <div class="card-desc">پروفایل و دارک مود</div>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin: 40px 0;">
+      <a href="/contracts/new" class="btn">شروع قرارداد جدید</a>
+      <a href="/calculator" class="btn btn-secondary">محاسبه کمیسیون</a>
+    </div>
+
+    <div style="background: white; padding: 30px; border-radius: 16px; margin: 40px 0;">
+      <h2>امکانات پلتفرم نهایی</h2>
+      <div class="features">
+        <div class="feature">
+          <div class="feature-icon">✅</div>
+          <div class="feature-title">۱۲ نوع قرارداد</div>
+          <div class="feature-desc">اجاره، فروش، مشارکت و...</div>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">✅</div>
+          <div class="feature-title">۱۷ مرحله ویزارد</div>
+          <div class="feature-desc">فرآیند کامل ایجاد قرارداد</div>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">✅</div>
+          <div class="feature-title">۲۷ وضعیت</div>
+          <div class="feature-desc">State Machine پیشرفته</div>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">✅</div>
+          <div class="feature-title">۲۰ موتور</div>
+          <div class="feature-desc">یکپارچه‌سازی کامل</div>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">✅</div>
+          <div class="feature-title">امضای OTP</div>
+          <div class="feature-desc">دیجیتال و قانونی</div>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">✅</div>
+          <div class="feature-title">محاسبه کمیسیون</div>
+          <div class="feature-desc">خودکار با VAT</div>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">✅</div>
+          <div class="feature-title">دارک مود</div>
+          <div class="feature-desc">تجربه کاربری مدرن</div>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">✅</div>
+          <div class="feature-title">اعتبارسنجی پیشرفته</div>
+          <div class="feature-desc">کد ملی، موبایل، و...</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background: #f0fdfa; padding: 25px; border-radius: 16px; margin: 40px 0;">
+      <h2>وضعیت‌های قرارداد</h2>
+      <div class="status-grid">
+        <div class="status status-draft">پیش‌نویس</div>
+        <div class="status status-pending">در انتظار</div>
+        <div class="status status-pending">منتظر امضا</div>
+        <div class="status status-active">فعال</div>
+        <div class="status status-completed">تکمیل شده</div>
+        <div class="status status-expired">منقضی</div>
+        <div class="status status-pending">پیگیری</div>
+        <div class="status status-expired">فسخ شده</div>
+        <div class="status status-expired">ابطال شده</div>
+        <div class="status status-completed">بایگانی</div>
+      </div>
+    </div>
+
+    <div class="server-info">
+      <h3>🚀 سرور پلتفرم اجرا شده!</h3>
+      <p>نسخه نهایی پلتفرم املاین در آدرس زیر قابل دسترسی است:</p>
+      <p style="font-size: 1.2rem; font-weight: bold; margin: 10px 0;">http://localhost:3008</p>
+      <p style="font-size: 0.9rem;">برای تست کامل، مرورگر خود را باز کنید و به این آدرس بروید.</p>
+    </div>
+
+    <div style="text-align: center; margin-top: 50px; color: #64748b; font-size: 0.9rem;">
+      <p>پلتفرم قرارداد املاین - نسخه ۱.۰</p>
+      <p>طراحی شده بر اساس MASTER_SPEC - پیاده‌سازی شده با Next.js ۱۴، TypeScript، و Tailwind CSS</p>
+      <p>مسیر پروژه: D:\Projects\winsurf\amline-contract-platform</p>
+      <p>© ۲۰۲۶ املاین - تمامی حقوق محفوظ است</p>
+    </div>
+  </div>
+</body>
+</html>

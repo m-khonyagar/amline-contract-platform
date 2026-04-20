@@ -1,0 +1,572 @@
+openapi: 3.1.0
+info:
+  title: Amline Contract Platform API
+  version: 1.0.0
+  description: پلتفرم قرارداد املاک
+  contact:
+    name: تیم فنی املاین
+    email: support@amline.ir
+
+servers:
+  - url: https://api.amline.ir/api/v1
+    description: Production
+  - url: https://staging-api.amline.ir/api/v1
+    description: Staging
+
+tags:
+  - name: contracts
+    description: عملیات قرارداد
+  - name: signatures
+    description: امضا
+  - name: payments
+    description: پرداخت
+  - name: commission
+    description: کمیسیون
+  - name: tracking
+    description: رهگیری
+  - name: leads
+    description: لید
+  - name: support
+    description: پشتیبانی
+
+paths:
+  /contracts:
+    post:
+      summary: ایجاد قرارداد جدید
+      tags: [contracts]
+      parameters:
+        - $ref: '#/components/parameters/Idempotency-Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contract_type, creation_mode]
+              properties:
+                contract_type:
+                  $ref: '#/components/schemas/ContractType'
+                contract_subtype:
+                  type: string
+                title:
+                  type: string
+                  maxLength: 120
+                creation_mode:
+                  type: string
+                  enum: [WIZARD, QUICK, TEMPLATE]
+                template_id:
+                  type: string
+                  format: uuid
+                requires_tracking:
+                  type: boolean
+                  default: false
+      responses:
+        '201':
+          description:Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+    get:
+      summary: لیست قراردادها
+      tags: [contracts]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: contract_type
+          in: query
+          schema:
+            $ref: '#/components/schemas/ContractType'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractListResponse'
+
+  /contracts/{contractId}:
+    get:
+      summary: دریافت جزئیات قرارداد
+      tags: [contracts]
+      parameters:
+        - name: contractId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractDetailResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      summary: حذف قرارداد
+      tags: [contracts]
+      parameters:
+        - name: contractId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: No Content
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /contracts/{contractId}/steps/{stepCode}:
+    patch:
+      summary: ذخیره مرحله ویزارد
+      tags: [contracts]
+      parameters:
+        - name: contractId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: stepCode
+          in: path
+          required: true
+          schema:
+            type: integer
+        - $ref: '#/components/parameters/Idempotency-Key'
+        - $ref: '#/components/parameters/If-Match'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: object
+      responses:
+        '200':
+          description: Step Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StepSaveResponse'
+        '409':
+          $ref: '#/components/responses/VersionConflict'
+
+  /contracts/{contractId}/preview:
+    post:
+      summary: تولید PDF پیش‌نمایش
+      tags: [contracts]
+      parameters:
+        - name: contractId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Preview Generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreviewResponse'
+
+  /contracts/{contractId}/invite:
+    post:
+      summary: دعوت طرف مقابل
+      tags: [contracts]
+      parameters:
+        - name: contractId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mobile]
+              properties:
+                mobile:
+                  type: string
+                message:
+                  type: string
+      responses:
+        '200':
+          description: Invitation Sent
+
+  /contracts/{contractId}/sign/request:
+    post:
+      summary: درخواست OTP امضا
+      tags: [signatures]
+      parameters:
+        - name: contractId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [member_id, method]
+              properties:
+                member_id:
+                  type: string
+                  format: uuid
+                method:
+                  type: string
+                  enum: [SELF, ASSISTED, REPRESENTATIVE]
+                authority_id:
+                  type: string
+                  format: uuid
+      responses:
+        '200':
+          description: OTP Sent
+
+  /contracts/{contractId}/sign/confirm:
+    post:
+      summary: ثبت امضا
+      tags: [signatures]
+      parameters:
+        - name: contractId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [otp_code]
+              properties:
+                otp_code:
+                  type: string
+      responses:
+        '200':
+          description: Signature Confirmed
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /contracts/{contractId}/commission/pay:
+    post:
+      summary: شروع پرداخت کمیسیون
+      tags: [commission]
+      parameters:
+        - name: contractId
+          in: path
+          required: true
+          schema:
+            type: string
+          format: uuid
+      responses:
+        '200':
+          description: Payment Session Started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentSessionResponse'
+
+  /contracts/{contractId}/tracking/request:
+    post:
+      summary: درخواست صدور کد رهگیری
+      tags: [tracking]
+      parameters:
+        - name: contractId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [service_type]
+              properties:
+                service_type:
+                  type: string
+      responses:
+        '200':
+          description: Tracking Requested
+
+  /leads:
+    post:
+      summary: ثبت لید
+      tags: [leads]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mobile, inquiry_type]
+              properties:
+                name:
+                  type: string
+                mobile:
+                  type: string
+                inquiry_type:
+                  type: string
+                province:
+                  type: string
+                city:
+                  type: string
+                budget_range:
+                  type: string
+                description:
+                  type: string
+      responses:
+        '201':
+          description: Lead Created
+
+    get:
+      summary: لیست لیدها
+      tags: [leads]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+
+  /support/tickets:
+    post:
+      summary: ایجاد تیکت
+      tags: [support]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [subject, category]
+              properties:
+                subject:
+                  type: string
+                category:
+                  type: string
+                priority:
+                  type: string
+                  enum: [LOW, MEDIUM, HIGH, CRITICAL]
+                description:
+                  type: string
+                attachments:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '201':
+          description: Ticket Created
+
+  /commission/calculate:
+    post:
+      summary: محاسبه کمیسیون
+      tags: [commission]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contract_type, amount]
+              properties:
+                contract_type:
+                  $ref: '#/components/schemas/ContractType'
+                amount:
+                  type: number
+                currency:
+                  type: string
+                  default: TOMAN
+      responses:
+        '200':
+          description: Calculation Result
+
+components:
+  schemas:
+    ContractType:
+      type: string
+      enum: [RENT, SALE, PRE_SALE, PRE_PURCHASE, PARTNERSHIP_CONSTRUCTION, ASSIGNMENT, GENERAL_PROPERTY_AGREEMENT, LEASE_TO_OWN, PARTITION, SETTLEMENT]
+    
+    ContractResponse:
+      type: object
+      properties:
+        contract_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    ContractDetailResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        contract_type:
+          $ref: '#/components/schemas/ContractType'
+        status:
+          type: string
+        title:
+          type: string
+        parties:
+          type: array
+        created_at:
+          type: string
+          format: date-time
+
+    ContractListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContractResponse'
+        total:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+
+    StepSaveResponse:
+      type: object
+      properties:
+        step:
+          type: integer
+        saved_at:
+          type: string
+          format: date-time
+
+    PreviewResponse:
+      type: object
+      properties:
+        pdf_url:
+          type: string
+
+    PaymentSessionResponse:
+      type: object
+      properties:
+        session_id:
+          type: string
+        gateway_url:
+          type: string
+
+    ErrorEnvelope:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+            correlation_id:
+              type: string
+
+  parameters:
+    Idempotency-Key:
+      in: header
+      name: Idempotency-Key
+      required: true
+      schema:
+        type: string
+
+    If-Match:
+      in: header
+      name: If-Match
+      schema:
+        type: string
+
+    Page:
+      in: query
+      name: page
+      schema:
+        type: integer
+        default: 1
+
+    PageSize:
+      in: query
+      name: page_size
+      schema:
+        type: integer
+        default: 20
+        maximum: 100
+
+  responses:
+    ValidationError:
+      description: Validation Error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+
+    Conflict:
+      description: Conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+
+    VersionConflict:
+      description: Version Conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'

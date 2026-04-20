@@ -1,0 +1,420 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id           String   @id @default(uuid())
+  identityId   String?  @unique
+  email        String?  @unique
+  mobile       String   @unique
+  passwordHash String?
+  isActive     Boolean  @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime @default(now())
+  kycLevel     Int      @default(1)
+  
+  identity         LegalIdentity?     @relation(fields: [identityId], references: [id])
+  contracts        Contract[]
+  signatures       SignatureRecord[]
+  assistedSignatures SignatureRecord[] @relation("AssistedByUser")
+  auditLogs        AuditLog[]
+  tickets          SupportTicket[]
+  leads            Lead[]
+}
+
+model LegalIdentity {
+  id                String   @id @default(uuid())
+  nationalId        String   @unique
+  firstName         String
+  lastName          String
+  fatherName        String?
+  birthDate         DateTime?
+  mobile            String
+  alternateMobile  String?
+  address           String
+  postalCode        String
+  province          String
+  city              String
+  competencyStatus String   @default("FULLY_COMPETENT")
+  shahkarVerified   Boolean  @default(false)
+  kycLevel          Int      @default(1)
+  createdAt         DateTime @default(now())
+  
+  users             User[]
+  partyMembers      PartyMember[]
+  authorities       Authority[]         @relation("PrincipalIdentity")
+  representedBy    Authority[]         @relation("RepresentativeIdentity")
+}
+
+model LegalEntity {
+  id                 String   @id @default(uuid())
+  nationalEntityId   String   @unique
+  registrationNumber String
+  legalName          String
+  entityType         String
+  registrationDate   DateTime?
+  officialAddress    String
+  postalCode        String
+  status             String   @default("ACTIVE")
+  createdAt          DateTime @default(now())
+  
+  partyMembers PartyMember[]
+  authorities  Authority[] @relation("PrincipalEntity")
+}
+
+model Contract {
+  id                    String   @id @default(uuid())
+  contractType          String
+  contractSubtype       String?
+  status                String   @default("DRAFT")
+  title                 String?
+  createdAt             DateTime @default(now())
+  createdBy             String
+  templateId            String?
+  currentVersion        Int      @default(1)
+  effectiveStartDate   DateTime?
+  effectiveEndDate     DateTime?
+  language              String   @default("FA")
+  trackingCode          String?  @unique
+  officeAppointmentDate DateTime?
+  requiresTrackingCheck Boolean  @default(true)
+  
+  creator               User           @relation(fields: [createdBy], references: [id])
+  parties               Party[]
+  property              Property?
+  propertyDocument      PropertyDocument?
+  financial             ContractFinancial?
+  versions              ContractVersion[]
+  signatures            SignatureRecord[]
+  commissions           CommissionRecord[]
+  payments              PaymentTransaction[]
+  trackingRequest       TrackingCodeRequest?
+  legalActions         LegalAction[]
+  disputes              Dispute[]
+  conditions            ConditionalRequirement[]
+  cheques               ChequeRecord[]
+  auditLogs             AuditLog[]
+}
+
+model ContractVersion {
+  id          String   @id @default(uuid())
+  contractId  String
+  version     Int
+  createdAt   DateTime @default(now())
+  isLocked    Boolean  @default(false)
+  pdfUrl      String?
+  
+  contract    Contract @relation(fields: [contractId], references: [id])
+  signatures  SignatureRecord[]
+}
+
+model Party {
+  id                  String   @id @default(uuid())
+  contractId         String
+  sideCode           String
+  partyType          String
+  responsibilityType String   @default("SEVERAL")
+  sharePercentage    Float?
+  
+  contract           Contract  @relation(fields: [contractId], references: [id])
+  members            PartyMember[]
+}
+
+model PartyMember {
+  id                  String   @id @default(uuid())
+  partyId             String
+  identityId          String?
+  entityId            String?
+  roleInParty         String
+  signatureRuleMode   String   @default("ALL")
+  signatureRuleValue  Float?
+  signatureOrder      Int?
+  
+  party               Party          @relation(fields: [partyId], references: [id])
+  identity            LegalIdentity? @relation(fields: [identityId], references: [id])
+  entity              LegalEntity?   @relation(fields: [entityId], references: [id])
+  signatures          SignatureRecord[]
+}
+
+model Property {
+  id              String   @id @default(uuid())
+  contractId      String   @unique
+  propertyType    String
+  usageType       String
+  province        String
+  city            String
+  district        String?
+  address         String
+  postalCode      String
+  totalArea       Float
+  usefulArea      Float?
+  commonArea      Float?
+  possessionStatus String
+  floorNumber     Int?
+  unitNumber      String?
+  hasParking     Boolean  @default(false)
+  hasStorage     Boolean  @default(false)
+  hasElevator    Boolean  @default(false)
+  description    String?
+  
+  contract        Contract @relation(fields: [contractId], references: [id])
+}
+
+model PropertyDocument {
+  id                    String   @id @default(uuid())
+  contractId            String   @unique
+  documentType         String
+  ordinaryDocDate      DateTime?
+  previousSellerName   String?
+  ownershipChainNotes  String?
+  officialDocNumber    String?
+  officialOfficeNumber String?
+  mainPlaque           String?
+  subPlaque            String?
+  sectionNumber        String?
+  ownerNameOnDocument  String?
+  restrictionType      String?
+  
+  contract             Contract @relation(fields: [contractId], references: [id])
+}
+
+model ContractFinancial {
+  id                      String   @id @default(uuid())
+  contractId              String   @unique
+  totalAmount            Float
+  currency               String   @default("RIAL")
+  paymentType            String
+  prepaymentAmount       Float?
+  prepaymentDate        DateTime?
+  installmentCount       Int?
+  installments           String?
+  settlementMode         String
+  penaltyClauseEnabled  Boolean  @default(false)
+  penaltyAmountOrFormula String?
+  
+  rentSubtype            String?
+  depositAmount          Float?
+  monthlyRentAmount      Float?
+  rentDueDayOfMonth      Int      @default(1)
+  rentStartDate          DateTime?
+  rentEndDate            DateTime?
+  landlordAccountIban    String?
+  lateRentPenalty        Float?
+  
+  saleSubtype            String?
+  earnestMoneyAmount     Float?
+  earnestMoneyDate       DateTime?
+  officeTransferDate     DateTime?
+  officeNameOrNumber     String?
+  finalSettlementAmount Float?
+  propertyDeliveryDate   DateTime?
+  transferTaxResponsibility String?
+  municipalityDuesResponsibility String?
+  priorDebtResponsibility   String?
+  
+  contract              Contract @relation(fields: [contractId], references: [id])
+}
+
+model SignatureRecord {
+  id                  String   @id @default(uuid())
+  contractId          String
+  contractVersionId   String
+  signerMemberId      String
+  signedAt           DateTime @default(now())
+  signatureMethod     String
+  ip                 String?
+  deviceFingerprint  String?
+  otpSessionId       String
+  shahkarStatus      Boolean  @default(false)
+  assistedByUserId   String?
+  registeredBy        String?
+  resultStatus        String   @default("SUCCESS")
+  
+  contract            Contract         @relation(fields: [contractId], references: [id])
+  version             ContractVersion @relation(fields: [contractVersionId], references: [id])
+  signer              PartyMember     @relation(fields: [signerMemberId], references: [id])
+  assistedByUser      User?           @relation("AssistedByUser", fields: [assistedByUserId], references: [id])
+  registeredByUser    User?           @relation(fields: [registeredBy], references: [id])
+}
+
+model Authority {
+  id                    String   @id @default(uuid())
+  principalIdentityId    String?
+  principalEntityId      String?
+  representativeIdentityId String
+  authorityType         String
+  documentNumber        String
+  issuedBy              String
+  issuedAt              DateTime
+  expiresAt             DateTime?
+  scope                 String
+  status                String   @default("PENDING")
+  documentUrl           String?
+  
+  principalIdentity     LegalIdentity? @relation("PrincipalIdentity", fields: [principalIdentityId], references: [id])
+  principalEntity       LegalEntity?  @relation("PrincipalEntity", fields: [principalEntityId], references: [id])
+  representative        PartyMember?   @relation(fields: [representativeIdentityId], references: [id])
+}
+
+model ChequeRecord {
+  id                    String   @id @default(uuid())
+  contractId            String
+  partyMemberId        String
+  sayadId              String?
+  chequeNumber         String
+  bankName             String
+  accountNumber        String
+  amount               Float
+  dueDate              DateTime
+  issuanceDate         DateTime
+  status               String   @default("ACTIVE")
+  bouncedReason        String?
+  bounceCount          Int      @default(0)
+  chequeType           String
+  chequePurpose        String
+  
+  contract             Contract @relation(fields: [contractId], references: [id])
+}
+
+model CommissionRecord {
+  id              String   @id @default(uuid())
+  contractId      String
+  totalAmount    Float
+  vatPercent     Float    @default(9)
+  vatAmount      Float
+  totalWithVat   Float
+  sideShares     String
+  memberShares   String
+  discountCode  String?
+  status         String   @default("PENDING")
+  
+  contract        Contract @relation(fields: [contractId], references: [id])
+}
+
+model PaymentTransaction {
+  id                   String   @id @default(uuid())
+  contractId           String
+  relatedEntityType   String?
+  relatedEntityId     String?
+  amount              Float
+  currency            String   @default("RIAL")
+  gateway             String?
+  status              String   @default("PENDING")
+  externalRef         String?
+  paidByUserId        String?
+  paidAt              DateTime?
+  receiptDocumentUrl  String?
+  
+  contract             Contract @relation(fields: [contractId], references: [id])
+}
+
+model TrackingCodeRequest {
+  id           String   @id @default(uuid())
+  contractId   String   @unique
+  serviceType String
+  status      String   @default("PENDING")
+  code        String?
+  retryCount  Int      @default(0)
+  lastError   String?
+  
+  contract     Contract @relation(fields: [contractId], references: [id])
+}
+
+model LegalAction {
+  id               String   @id @default(uuid())
+  contractId       String
+  actionType       String
+  draftVersionId   String?
+  status           String   @default("DRAFT")
+  initiatedBy      String
+  approvedBy       String?
+  createdAt        DateTime @default(now())
+  
+  contract         Contract @relation(fields: [contractId], references: [id])
+}
+
+model Dispute {
+  id            String   @id @default(uuid())
+  contractId    String
+  disputeType   String
+  severity      String   @default("MEDIUM")
+  claimantId    String
+  respondentId  String
+  freezeRules  String
+  status        String   @default("OPEN")
+  resolution    String?
+  openedAt      DateTime @default(now())
+  resolvedAt    DateTime?
+  
+  contract      Contract @relation(fields: [contractId], references: [id])
+}
+
+model ConditionalRequirement {
+  id                      String   @id @default(uuid())
+  contractId              String
+  conditionType           String
+  conditionTiming         String
+  description             String
+  expectedSatisfactionDate DateTime?
+  status                  String   @default("PENDING")
+  evidenceDocumentIds     String
+  externalCallbackUrl     String?
+  conditionTimeoutAction  String?
+  
+  contract                Contract @relation(fields: [contractId], references: [id])
+}
+
+model ContractTemplate {
+  id            String   @id @default(uuid())
+  contractType  String
+  clausesJson   String
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+}
+
+model Lead {
+  id           String   @id @default(uuid())
+  userId       String?
+  name         String?
+  mobile       String
+  inquiryType  String
+  province     String?
+  city         String?
+  budgetRange  String?
+  description  String?
+  status       String   @default("NEW")
+  createdAt    DateTime @default(now())
+  
+  user         User?    @relation(fields: [userId], references: [id])
+}
+
+model SupportTicket {
+  id           String   @id @default(uuid())
+  userId       String
+  subject      String
+  category     String
+  priority     String   @default("MEDIUM")
+  status       String   @default("OPEN")
+  createdAt    DateTime @default(now())
+  resolvedAt   DateTime?
+  
+  user         User     @relation(fields: [userId], references: [id])
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  contractId  String?
+  userId      String?
+  action      String
+  oldState    String?
+  newState    String?
+  ip          String?
+  timestamp   DateTime @default(now())
+  
+  contract    Contract? @relation(fields: [contractId], references: [id])
+}
