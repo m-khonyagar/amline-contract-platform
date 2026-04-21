@@ -24,6 +24,9 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@amline-ui/*": [
+        "./packages/amline-ui-core/*"
       ]
     }
   },

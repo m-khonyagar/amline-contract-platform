@@ -1,0 +1,58 @@
+{
+  "id": "6f6f73c4-a0bf-4c35-bcf3-cb66a0d8de12",
+  "name": "Amline Local",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "contract_id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "party_id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "signer_id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "witness_member_id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "sign_otp_code",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "witness_otp_code",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment",
+  "_postman_exported_at": "2026-04-20T00:00:00.000Z",
+  "_postman_exported_using": "Cursor Codex"
+}
+

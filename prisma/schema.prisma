@@ -1,10 +1,10 @@
 generator client {
   provider = "prisma-client-js"
+  engineType = "binary"
 }
 
 datasource db {
   provider = "sqlite"
-  url      = "file:./dev.db"
 }
 
 model User {
@@ -12,6 +12,7 @@ model User {
   identityId   String?  @unique
   email        String?  @unique
   mobile       String   @unique
+  role         String   @default("CLIENT")
   passwordHash String?
   isActive     Boolean  @default(true)
   lastLoginAt  DateTime?
@@ -25,6 +26,20 @@ model User {
   auditLogs        AuditLog[]
   tickets          SupportTicket[]
   leads            Lead[]
+  bankingProfile   UserBankingProfile?
+}
+
+model UserBankingProfile {
+  id              String   @id @default(uuid())
+  userId           String   @unique
+  accountHolder    String?
+  bankName         String?
+  cardNumber       String?
+  iban             String?
+  updatedAt        DateTime @updatedAt
+  createdAt        DateTime @default(now())
+
+  user             User     @relation(fields: [userId], references: [id])
 }
 
 model LegalIdentity {
@@ -229,6 +244,8 @@ model SignatureRecord {
   signatureMethod     String
   ip                 String?
   deviceFingerprint  String?
+  userAgent          String?
+  contentHash        String?
   otpSessionId       String
   shahkarStatus      Boolean  @default(false)
   assistedByUserId   String?
@@ -258,7 +275,7 @@ model Authority {
   
   principalIdentity     LegalIdentity? @relation("PrincipalIdentity", fields: [principalIdentityId], references: [id])
   principalEntity       LegalEntity?  @relation("PrincipalEntity", fields: [principalEntityId], references: [id])
-  representative        PartyMember?   @relation(fields: [representativeIdentityId], references: [id])
+  representative        LegalIdentity  @relation("RepresentativeIdentity", fields: [representativeIdentityId], references: [id])
 }
 
 model ChequeRecord {
@@ -414,7 +431,21 @@ model AuditLog {
   oldState    String?
   newState    String?
   ip          String?
+  userAgent   String?
+  details     String?
   timestamp   DateTime @default(now())
   
   contract    Contract? @relation(fields: [contractId], references: [id])
+  user        User?     @relation(fields: [userId], references: [id])
+}
+
+model OtpSession {
+  id        String   @id @default(uuid())
+  mobile    String
+  code      String
+  purpose   String
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
 }

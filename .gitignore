@@ -37,3 +37,8 @@ next-env.d.ts
 # editor
 .vscode
 .idea
+
+# local sqlite / scratch
+prisma/**/*.db
+prisma/**/*.db-journal
+.tmp-scrape/

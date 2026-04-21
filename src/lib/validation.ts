@@ -167,6 +167,29 @@ export function validateWizardStep(step: number, data: any): WizardValidation {
       }
       break;
       
+    case 4:
+      if (data.entities && data.entities.length > 0) {
+        for (const entity of data.entities) {
+          if (entity.legalName && entity.legalName.length < 3) {
+            errors.push({ field: 'legalName', message: 'نام شرکت نامعتبر است', code: 'E2012' });
+          }
+          if (entity.nationalEntityId) {
+            const entityIdResult = validateNationalEntityId(entity.nationalEntityId);
+            if (!entityIdResult.valid) {
+              errors.push({ field: 'nationalEntityId', message: entityIdResult.error!, code: entityIdResult.errorCode! });
+            }
+          }
+        }
+      }
+      break;
+
+    case 5:
+      if (data.authority && data.authority.documentNumber) {
+        if (!data.authority.authorityType) errors.push({ field: 'authorityType', message: 'نوع مدرک الزامی است', code: 'E2013' });
+        if (!data.authority.issuedBy) errors.push({ field: 'issuedBy', message: 'مرجع صادرکننده الزامی است', code: 'E2014' });
+      }
+      break;
+
     case 6:
       if (!data.property) {
         errors.push({ field: 'property', message: 'اطلاعات ملک الزامی است', code: 'E2003' });
@@ -182,22 +205,30 @@ export function validateWizardStep(step: number, data: any): WizardValidation {
             errors.push({ field: 'postalCode', message: postalResult.error!, code: postalResult.errorCode! });
           }
         }
-        if (!data.property.totalArea || data.property.totalArea <= 0) {
+        const area = parseFloat(data.property.totalArea);
+        if (isNaN(area) || area <= 0) {
           errors.push({ field: 'totalArea', message: 'مساحت الزامی است', code: 'E2008' });
         }
       }
       break;
-      
+
+    case 7:
+      if (!data.document || !data.document.documentType) {
+        errors.push({ field: 'documentType', message: 'نوع سند الزامی است', code: 'E2015' });
+      }
+      break;
+
     case 8:
       if (!data.financial) {
         errors.push({ field: 'financial', message: 'اطلاعات مالی الزامی است', code: 'E2009' });
       } else {
-        if (!data.financial.totalAmount || data.financial.totalAmount <= 0) {
+        const amount = parseInt(data.financial.totalAmount);
+        if (isNaN(amount) || amount <= 0) {
           errors.push({ field: 'totalAmount', message: 'مبلغ قرارداد الزامی است', code: 'E4001' });
         }
       }
       break;
-      
+
     case 9:
       if (!data.dates) {
         errors.push({ field: 'dates', message: 'تاریخ‌ها الزامی هستند', code: 'E2010' });
@@ -205,6 +236,44 @@ export function validateWizardStep(step: number, data: any): WizardValidation {
         if (!data.dates.effectiveStartDate) {
           errors.push({ field: 'effectiveStartDate', message: 'تاریخ شروع الزامی است', code: 'E2011' });
         }
+        if (!data.dates.propertyHandoverDate) {
+          errors.push({ field: 'propertyHandoverDate', message: 'تاریخ تحویل ملک الزامی است', code: 'E2016' });
+        }
+        if (data.dates.effectiveStartDate && data.dates.effectiveEndDate) {
+          const start = new Date(data.dates.effectiveStartDate);
+          const end = new Date(data.dates.effectiveEndDate);
+          if (end <= start) {
+            errors.push({ field: 'effectiveEndDate', message: 'تاریخ پایان باید بعد از شروع باشد', code: 'E3001' });
+          }
+        }
+      }
+      break;
+
+    case 11:
+      if (!data.penalties || (!data.penalties.lateVacancyDaily && !data.penalties.lateHandoverDaily)) {
+        errors.push({ field: 'penalties', message: 'تعیین مبالغ جریمه پیشنهادی الزامی است', code: 'E2017' });
+      }
+      break;
+
+    case 12:
+      if (data.cheques && data.cheques.length > 0) {
+        for (const chq of data.cheques) {
+          if (chq.chequeNumber && (chq.chequeNumber.length !== 16)) {
+            errors.push({ field: 'chequeNumber', message: 'شناسه صیاد باید ۱۶ رقم باشد', code: 'E6002' });
+          }
+        }
+      }
+      break;
+
+    case 14:
+      if (!data.previewViewed) {
+        errors.push({ field: 'previewViewed', message: 'تایید پیش‌نمایش الزامی است', code: 'E7001' });
+      }
+      break;
+
+    case 15:
+      if (!data.otpCode || data.otpCode.length !== 6) {
+        errors.push({ field: 'otpCode', message: 'کد تایید ۶ رقمی الزامی است', code: 'E7002' });
       }
       break;
   }

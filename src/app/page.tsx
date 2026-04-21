@@ -1,226 +1,328 @@
 'use client';
 
 import Link from 'next/link';
-import { useClientTheme } from '@/context/ThemeContext';
-import { getStatusLabel } from '@/engine/stateMachine';
+import Header from '@/components/Header';
+import HeroCarousel from '@/components/HeroCarousel';
+import { legacyBrand, legacyValueProps } from '@/content/legacySnapshot';
+import {
+  publicBlogUrl,
+  commissionCalculatorPath,
+  inquiryExternalLinks,
+  contractGuideSteps,
+  contractBenefits,
+  trustHighlights,
+  guideFooterLinks,
+} from '@/content/productCopy';
+import Icon from '@/components/ui/Icon';
+import {
+  HomeQuickAccess,
+  HomeStatsStrip,
+  HomePlatformFeaturesBento,
+  HomeContractStatusShowcase,
+} from '@/components/home/HomeMarketingSections';
 
 export default function Home() {
-  const { theme, toggleTheme } = useClientTheme();
-
-  const features = [
-    { icon: '📝', title: '۱۲ نوع قرارداد', desc: 'اجاره، خرید، مشارکت و...' },
-    { icon: '✍️', title: 'امضای OTP', desc: 'دیجیتال و قانونی' },
-    { icon: '🏠', title: '۱۷ مرحله ویزارد', desc: 'فرآیند کامل' },
-    { icon: '🧮', title: 'محاسبه کمیسیون', desc: 'خودکار با VAT' },
-    { icon: '📋', title: '۲۷ وضعیت', desc: 'کامل تراکنش' },
-    { icon: '🔔', title: '۲۰ موتور', desc: 'یکپارچه' },
-  ];
-
-  const quickActions = [
-    { href: '/contracts/new', label: 'قرارداد جدید', icon: '📝', color: 'bg-blue-500 hover:bg-blue-600' },
-    { href: '/contracts', label: 'قراردادها', icon: '📋', color: 'bg-green-500 hover:bg-green-600' },
-    { href: '/calculator', label: 'ماشین حساب', icon: '🧮', color: 'bg-purple-500 hover:bg-purple-600' },
-    { href: '/leads', label: 'ثبت نیاز', icon: '💼', color: 'bg-orange-500 hover:bg-orange-600' },
-    { href: '/support', label: 'پشتیبانی', icon: '🎧', color: 'bg-red-500 hover:bg-red-600' },
-    { href: '/settings', label: 'تنظیمات', icon: '⚙️', color: 'bg-gray-500 hover:bg-gray-600' },
-  ];
-
-  const stats = [
-    { label: 'قراردادهای ایجاد شده', value: '۱۰۰۰+', icon: '📊' },
-    { label: 'کاربران فعال', value: '۵۰۰+', icon: '👥' },
-    { label: 'رضایت مشتریان', value: '۹۸%', icon: '⭐' },
+  const contractTypes = [
+    { type: 'RENT', label: 'اجاره مسکونی', icon: 'home', color: 'bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-300' },
+    { type: 'SALE', label: 'خرید و فروش', icon: 'money', color: 'bg-teal-50 text-teal-600 dark:bg-teal-900/20 dark:text-teal-300' },
+    { type: 'PARTNERSHIP_CONSTRUCTION', label: 'مشارکت در ساخت', icon: 'building', color: 'bg-purple-50 text-purple-600 dark:bg-purple-900/20 dark:text-purple-300' },
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/20">
-      {/* Navigation */}
-      <nav className="border-b border-border bg-background/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center">
-              <Link href="/" className="text-2xl font-bold gradient-text">
-                املاین
-              </Link>
+    <>
+      <Header />
+      <main id="page-main" className="flex-grow container mx-auto px-4 sm:px-6 py-8 md:py-12">
+        <div className="animate-fade-in space-y-16 md:space-y-24 lg:space-y-32 pb-16 md:pb-32">
+          {/* Hero Section */}
+          <section className="relative pt-12 md:pt-24 pb-16 md:pb-32 overflow-hidden bg-gradient-to-b from-teal-50/50 via-transparent to-transparent dark:from-teal-950/25 dark:via-transparent">
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full -z-10 opacity-40">
+              <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/20 rounded-full blur-[120px] animate-pulse-soft" />
+              <div className="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-blue-500/10 rounded-full blur-[150px]" />
             </div>
-            <div className="flex items-center gap-4">
-              <button
-                onClick={toggleTheme}
-                className="btn btn-ghost btn-icon"
-                title={theme === 'light' ? 'تاریک' : 'روشن'}
-              >
-                {theme === 'light' ? '🌙' : '☀️'}
-              </button>
-              <Link href="/settings" className="btn btn-ghost">
-                تنظیمات
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Hero Section */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6 animate-fade-in">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-            پلتفرم دیجیتال قرارداد املاک
+            <div className="text-center max-w-5xl mx-auto px-6">
+              <div className="mb-10 md:mb-14 animate-fade-up">
+                <HeroCarousel />
+              </div>
+              <div className="inline-flex items-center gap-3 px-6 py-2 rounded-full bg-white dark:bg-slate-900 shadow-glass border border-slate-100 dark:border-slate-800 text-primary text-xs font-black mb-10 animate-fade-up tracking-[0.2em]">
+                <span className="relative flex h-2 w-2">
+                  <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                </span>
+                {legacyBrand.slogan}
+              </div>
+
+              <h1 className="animate-fade-up stagger-1">
+                <span className="block text-sm md:text-base font-black text-teal-700/95 dark:text-teal-400/95 mb-4 tracking-tight">
+                  پلتفرم نهایی قرارداد املاک ایران · نسخه ۱.۰
+                </span>
+                <span className="block text-4xl sm:text-6xl md:text-8xl font-black text-slate-900 dark:text-white mb-6 md:mb-8 leading-[1.1] tracking-tighter">
+                  معاملات خود را <br />
+                  <span className="gradient-text">هوشمند</span> مدیریت کنید
+                </span>
+              </h1>
+
+              <p className="text-xs md:text-sm font-bold text-slate-500 dark:text-slate-400 mb-8 max-w-2xl mx-auto animate-fade-up stagger-1">
+                ۲۰ موتور خدمات · ۲۷ وضعیت · ۱۷ مرحلهٔ ویزارد
+              </p>
+              
+              <p className="text-xl text-slate-500 dark:text-slate-400 max-w-3xl mx-auto mb-16 leading-relaxed animate-fade-up stagger-2 font-medium">
+                در املاین قراردادهای خرید، فروش، رهن و اجاره را سریع و آنلاین مدیریت کنید. <br className="hidden md:block" />
+                از ثبت قرارداد تا امضا و رهگیری، همه مراحل در یک پلتفرم یکپارچه انجام می‌شود.
+              </p>
+              
+              <div className="flex flex-col sm:flex-row gap-6 justify-center animate-fade-up stagger-3">
+                <Link href="/contracts/new" className="btn-primary !px-12 !py-5 text-xl group inline-flex items-center gap-2">
+                  ایجاد قرارداد هوشمند
+                  <Icon name="chevronLeft" size={22} className="group-hover:translate-x-2 transition-transform duration-300" />
+                </Link>
+                <Link href={commissionCalculatorPath} className="btn-secondary !px-12 !py-5 text-xl">
+                  محاسبه کمیسیون
+                </Link>
+              </div>
+            </div>
+          </section>
+
+          <HomeQuickAccess />
+
+          {/* استعلام‌های پرکاربرد — هم‌راستا با app.amline.ir */}
+          <section className="px-4 max-w-3xl mx-auto" aria-labelledby="inquiry-heading">
+            <h2 id="inquiry-heading" className="sr-only">
+              استعلام‌های سریع
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+              {inquiryExternalLinks.map((item) => {
+                const inquiryIcon =
+                  item.id === 'contract'
+                    ? 'search'
+                    : item.id === 'cheque'
+                      ? 'ticket'
+                      : item.id === 'property'
+                        ? 'pin'
+                        : 'doc';
+                const inner = (
+                  <>
+                    <div className="icon-tile mb-2 size-14 sm:size-16">
+                      <Icon name={inquiryIcon} size={26} strokeWidth={1.7} className="text-primary" />
+                    </div>
+                    <p className="text-center text-[11px] font-black leading-tight text-slate-700 dark:text-slate-200 sm:text-xs">
+                      {item.label}
+                    </p>
+                  </>
+                );
+                const cardClass =
+                  'group flex flex-col items-center gap-1 rounded-2xl p-2 transition-all duration-200 hover:bg-white/90 hover:shadow-md dark:hover:bg-slate-800/60';
+                return item.href.startsWith('http') ? (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    rel={item.rel}
+                    target="_blank"
+                    className={cardClass}
+                  >
+                    {inner}
+                  </a>
+                ) : (
+                  <Link key={item.id} href={item.href} className={cardClass}>
+                    {inner}
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* راهنمای گام‌به‌گام */}
+          <section className="px-4 max-w-3xl mx-auto">
+            <h2 className="mb-6 text-center text-lg md:text-xl font-black text-slate-900 dark:text-white">
+              چطوری با املاین قرارداد بنویسیم؟
+            </h2>
+            <div className="grid grid-cols-1 gap-3">
+              {contractGuideSteps.map((step, i) => (
+                <div
+                  key={i}
+                  className="flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white/90 px-4 py-4 shadow-sm transition-shadow hover:shadow-md dark:border-slate-700/80 dark:bg-slate-900/50"
+                >
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/15 to-primary/5 text-base font-black text-primary ring-1 ring-primary/20 dark:from-primary/25 dark:to-primary/10">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <h3 className="mb-1 text-sm font-black text-slate-900 dark:text-white">{step.title}</h3>
+                    <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400 font-medium">
+                      {step.body}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* مزایا */}
+          <section className="px-4 max-w-lg mx-auto">
+            <h2 className="mb-6 text-center text-lg md:text-xl font-black text-slate-900 dark:text-white">
+              مزایای بستن قرارداد در املاین
+            </h2>
+            <div className="grid grid-cols-1 gap-4">
+              {contractBenefits.map((b, i) => (
+                <div
+                  key={i}
+                  className="rounded-2xl border border-slate-200/80 bg-gradient-to-b from-white to-slate-50/90 px-6 py-5 text-center shadow-sm dark:border-slate-700 dark:from-slate-900/80 dark:to-slate-900/40"
+                >
+                  <h3 className="mb-2 font-black text-neutral-700 dark:text-slate-100 text-sm">{b.title}</h3>
+                  <p className="text-xs text-neutral-600 dark:text-slate-400 leading-relaxed">{b.body}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* اعتماد */}
+          <section className="px-4 max-w-3xl mx-auto">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              {trustHighlights.map((t, i) => (
+                <div
+                  key={i}
+                  className="rounded-2xl border border-slate-200/90 bg-white/80 px-3 py-3 text-[11px] font-bold text-slate-600 shadow-sm dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300"
+                >
+                  {t.label}
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <HomeStatsStrip />
+
+          {/* Contract Types Grid */}
+          <section className="px-6 max-w-7xl mx-auto">
+            <div className="text-center mb-20">
+              <span className="text-primary font-black text-[10px] tracking-[0.2em] mb-4 block">کتابخانه قالب‌ها</span>
+              <h2 className="text-5xl font-black text-slate-900 dark:text-white mb-6 tracking-tighter">قالب‌های استاندارد حقوقی</h2>
+              <p className="text-lg text-slate-500 dark:text-slate-400 max-w-2xl mx-auto font-medium">پوشش کامل تمامی نیازهای معاملاتی شما با فرآیندهای اختصاصی برای هر نوع ملک</p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+              {contractTypes.map((c, i) => (
+                <Link href={`/contracts/new?type=${c.type}`} key={i} className="group">
+                  <div className="glass-card glass-card-hover relative h-full overflow-hidden p-10 md:p-12">
+                    <div
+                      className={`mb-8 flex h-20 w-20 items-center justify-center rounded-[1.75rem] shadow-lg ring-1 ring-black/5 transition-transform duration-300 group-hover:scale-105 dark:ring-white/10 ${c.color}`}
+                    >
+                      <Icon name={c.icon as any} size={32} strokeWidth={1.65} />
+                    </div>
+                    <h3 className="text-3xl font-black text-slate-800 dark:text-white mb-4 tracking-tighter">{c.label}</h3>
+                    <p className="text-slate-500 dark:text-slate-400 mb-10 leading-relaxed font-medium">تنظیم هوشمند مفاد قرارداد بر اساس آخرین استانداردهای حقوقی و صنفی.</p>
+                    <div className="text-primary font-black flex items-center gap-3 group-hover:gap-5 transition-all tracking-widest text-xs">
+                      ایجاد قرارداد
+                      <Icon name="chevronLeft" size={20} className="shrink-0" />
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          <HomePlatformFeaturesBento />
+
+          <HomeContractStatusShowcase />
+
+          {/* AI CTA Section */}
+          <section className="px-6 text-center">
+            <div className="glass-card p-20 max-w-6xl mx-auto border-primary/20 relative overflow-hidden group bg-gradient-to-br from-white to-slate-50 dark:from-slate-900 dark:to-slate-950">
+              <div className="absolute -top-20 -right-20 opacity-[0.03] rotate-12 group-hover:rotate-45 transition-transform duration-[2000ms]">
+                <Icon name="chart" size={180} />
+              </div>
+              <div className="absolute -bottom-20 -left-20 opacity-[0.03] -rotate-12 group-hover:-rotate-45 transition-transform duration-[2000ms]">
+                <Icon name="shield" size={180} />
+              </div>
+              
+              <div className="relative z-10">
+                <span className="text-primary font-black text-[10px] tracking-[0.2em] mb-6 block">هوشمندی پیشرفته</span>
+                <h2 className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white mb-8 tracking-tighter">مجهز به دستیار هوشمند حقوقی</h2>
+                <p className="text-xl text-slate-500 dark:text-slate-400 mb-12 max-w-3xl mx-auto leading-relaxed font-medium">
+                  تحلیل خودکار بندهای حقوقی، شناسایی ریسک‌های معاملاتی و ارائه پیشنهادات هوشمند بر اساس دیتابیس عظیم آراء قضایی و قوانین جاری کشور.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <Link href="/contracts/new" className="btn-primary !px-12 !py-5 text-lg">
+                    شروع با دستیار هوشمند
+                  </Link>
+                  <Link href="/support" className="btn-secondary !px-12 !py-5 text-lg">
+                    مشاوره حقوقی
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="px-6 max-w-6xl mx-auto">
+            <div className="glass-card p-10">
+              <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-6">جزئیات خدمات نسخه کامل املاین</h3>
+              <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {legacyValueProps.map((item) => (
+                  <li key={item} className="flex items-start gap-3 text-slate-600 dark:text-slate-300">
+                    <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-primary ring-1 ring-primary/25">
+                      <Icon name="check" size={14} strokeWidth={2.25} className="text-primary" />
+                    </span>
+                    <span className="leading-relaxed">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        </div>
+      </main>
+      <footer className="border-t border-slate-200/80 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-950/95">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-10 text-sm">
+            <div>
+              <p className="font-black text-slate-900 dark:text-white mb-3">املاین</p>
+              <p className="text-slate-500 dark:text-slate-400 leading-relaxed font-medium">{legacyBrand.slogan}</p>
+            </div>
+            <div>
+              <p className="font-black text-slate-900 dark:text-white mb-3">دسترسی سریع</p>
+              <ul className="space-y-2 font-bold text-slate-500 dark:text-slate-400">
+                <li><Link href="/contracts/new" className="hover:text-primary transition-colors">قرارداد جدید</Link></li>
+                <li><Link href="/contracts" className="hover:text-primary transition-colors">قراردادهای من</Link></li>
+                <li>
+                  <Link href={commissionCalculatorPath} className="hover:text-primary transition-colors">
+                    محاسبه کمیسیون
+                  </Link>
+                </li>
+                <li><Link href="/contracts/inquiry" className="hover:text-primary transition-colors">استعلام قرارداد</Link></li>
+                <li>
+                  <a href={publicBlogUrl} className="hover:text-primary transition-colors" target="_blank" rel="noopener noreferrer">
+                    بلاگ املاین
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <p className="font-black text-slate-900 dark:text-white mb-3">راهنما</p>
+              <ul className="space-y-2 font-bold text-slate-500 dark:text-slate-400">
+                {guideFooterLinks.map((g) => (
+                  <li key={g.href}>
+                    <Link href={g.href} className="hover:text-primary transition-colors">
+                      {g.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="font-black text-slate-900 dark:text-white mb-3">پشتیبانی</p>
+              <ul className="space-y-2 font-bold text-slate-500 dark:text-slate-400">
+                <li><Link href="/support" className="hover:text-primary transition-colors">تماس و تیکت</Link></li>
+                <li><Link href="/terms" className="hover:text-primary transition-colors">قوانین و مقررات</Link></li>
+                <li><Link href="/auth/login" className="hover:text-primary transition-colors">ورود به حساب</Link></li>
+              </ul>
+            </div>
+            <div>
+              <p className="font-black text-slate-900 dark:text-white mb-3">ساعت پاسخ‌گویی</p>
+              <p className="text-slate-500 dark:text-slate-400 font-medium leading-relaxed">{legacyBrand.supportHours}</p>
+            </div>
           </div>
-          
-          <h1 className="text-5xl md:text-6xl font-bold text-foreground mb-6 animate-fade-up">
-            املاین <span className="gradient-text">🏠</span>
-          </h1>
-          
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8 animate-fade-up stagger-1">
-            پلتفرم یکپارچه قرارداد املاک ایران - از پیش‌نویس تا امضا دیجیتال
+          <p className="mt-10 pt-8 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-400 font-bold">
+            © ۲۰۲۶ پلتفرم قرارداد املاین. تمامی حقوق محفوظ است.
           </p>
-          
-          <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-up stagger-2">
-            <Link href="/contracts/new" className="btn btn-primary btn-lg">
-              <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-              شروع قرارداد جدید
-            </Link>
-            <Link href="/calculator" className="btn btn-outline btn-lg">
-              ماشین حساب کمیسیون
-            </Link>
-          </div>
         </div>
-
-        {/* Quick Actions */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-16">
-          {quickActions.map((action, index) => (
-            <Link
-              key={action.href}
-              href={action.href}
-              className={`card card-hover p-6 text-center animate-fade-up`}
-              style={{ animationDelay: `${index * 0.1}s` }}
-            >
-              <div className="text-3xl mb-3">{action.icon}</div>
-              <div className="font-semibold text-foreground">{action.label}</div>
-            </Link>
-          ))}
-        </div>
-
-        {/* Stats Section */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-          {stats.map((stat, index) => (
-            <div
-              key={stat.label}
-              className="card p-6 text-center animate-fade-up"
-              style={{ animationDelay: `${index * 0.2}s` }}
-            >
-              <div className="text-3xl mb-3">{stat.icon}</div>
-              <div className="text-3xl font-bold text-primary mb-2">{stat.value}</div>
-              <div className="text-muted-foreground">{stat.label}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Features Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-16">
-          {features.map((feature, index) => (
-            <div
-              key={feature.title}
-              className="card p-4 text-center animate-fade-up"
-              style={{ animationDelay: `${index * 0.1}s` }}
-            >
-              <div className="text-2xl mb-2">{feature.icon}</div>
-              <h3 className="font-semibold text-foreground text-sm mb-1">{feature.title}</h3>
-              <p className="text-xs text-muted-foreground">{feature.desc}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Contract Types */}
-        <div className="card p-8 mb-16">
-          <h2 className="text-2xl font-bold text-foreground mb-6 text-center">انواع قرارداد</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Link href="/contracts/new?type=RENT" className="group">
-              <div className="card card-hover p-6 text-center group-hover:border-primary/50 transition-all">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-blue-100 dark:bg-blue-900 flex items-center justify-center group-hover:bg-blue-200 dark:group-hover:bg-blue-800 transition-colors">
-                  <span className="text-3xl">🏠</span>
-                </div>
-                <h3 className="font-semibold text-foreground mb-2">قرارداد اجاره</h3>
-                <p className="text-sm text-muted-foreground">اجاره مسکن، مغازه، دفتر اداری</p>
-                <div className="mt-4 text-primary font-medium group-hover:underline">ایجاد قرارداد →</div>
-              </div>
-            </Link>
-
-            <Link href="/contracts/new?type=SALE" className="group">
-              <div className="card card-hover p-6 text-center group-hover:border-primary/50 transition-all">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-green-100 dark:bg-green-900 flex items-center justify-center group-hover:bg-green-200 dark:group-hover:bg-green-800 transition-colors">
-                  <span className="text-3xl">💰</span>
-                </div>
-                <h3 className="font-semibold text-foreground mb-2">خرید و فروش</h3>
-                <p className="text-sm text-muted-foreground">فروش آپارتمان، زمین، تجاری</p>
-                <div className="mt-4 text-primary font-medium group-hover:underline">ایجاد قرارداد →</div>
-              </div>
-            </Link>
-
-            <Link href="/contracts/new?type=PARTNERSHIP_CONSTRUCTION" className="group">
-              <div className="card card-hover p-6 text-center group-hover:border-primary/50 transition-all">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-purple-100 dark:bg-purple-900 flex items-center justify-center group-hover:bg-purple-200 dark:group-hover:bg-purple-800 transition-colors">
-                  <span className="text-3xl">🏗️</span>
-                </div>
-                <h3 className="font-semibold text-foreground mb-2">مشارکت در ساخت</h3>
-                <p className="text-sm text-muted-foreground">سرمایه‌گذاری در پروژه‌های ساختمانی</p>
-                <div className="mt-4 text-primary font-medium group-hover:underline">ایجاد قرارداد →</div>
-              </div>
-            </Link>
-          </div>
-        </div>
-
-        {/* Status Overview */}
-        <div className="card p-8 mb-16">
-          <h2 className="text-2xl font-bold text-foreground mb-6 text-center">وضعیت‌های قرارداد</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-            {[
-              'DRAFT', 'AWAITING_COUNTERPARTY', 'AWAITING_SIGNATURES', 'PARTIALLY_SIGNED',
-              'AWAITING_PAYMENTS', 'COMMISSION_PENDING', 'UNDER_REVIEW', 'ACTIVE',
-              'COMPLETED', 'EXPIRED', 'RENEWAL_PENDING', 'AMENDMENT_PENDING',
-              'CANCELLATION_PENDING', 'DISPUTE_OPEN', 'TERMINATED', 'ARCHIVED'
-            ].map((status) => (
-              <div key={status} className="flex items-center gap-2 p-3 rounded-lg bg-muted/50">
-                <span className={`w-3 h-3 rounded-full ${
-                  status === 'ACTIVE' ? 'bg-green-500' : 
-                  status === 'DRAFT' ? 'bg-gray-500' :
-                  status === 'EXPIRED' || status === 'TERMINATED' ? 'bg-red-500' :
-                  status === 'COMPLETED' ? 'bg-gray-500' :
-                  'bg-blue-500'
-                }`}></span>
-                <span className="text-sm text-muted-foreground">{getStatusLabel(status as any)}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* CTA Section */}
-        <div className="text-center">
-          <div className="card p-8 max-w-2xl mx-auto">
-            <h2 className="text-2xl font-bold text-foreground mb-4">آماده شروع هستید؟</h2>
-            <p className="text-muted-foreground mb-6">
-              در کمتر از ۵ دقیقه اولین قرارداد خود را ایجاد کنید
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/contracts/new" className="btn btn-primary btn-lg">
-                شروع رایگان
-              </Link>
-              <Link href="/support" className="btn btn-ghost btn-lg">
-                تماس با پشتیبانی
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <footer className="mt-16 text-center text-muted-foreground">
-          <p>© ۲۰۲۶ املاین - پلتفرم دیجیتال قرارداد املاک</p>
-          <p className="text-sm mt-2">نسخه ۱.۰ - طراحی شده برای ایران</p>
-        </footer>
-      </div>
-    </div>
+      </footer>
+    </>
   );
 }

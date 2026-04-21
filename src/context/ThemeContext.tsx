@@ -1,6 +1,14 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  type ReactNode,
+} from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -18,43 +26,49 @@ const defaultValue: ThemeContextType = {
 
 const ThemeContext = createContext<ThemeContextType>(defaultValue);
 
+function applyThemeToDocument(theme: Theme) {
+  if (typeof document === 'undefined') return;
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+  try {
+    localStorage.setItem('amline_theme', theme);
+  } catch {
+    /* private mode */
+  }
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>('light');
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    const stored = localStorage.getItem('amline_theme') as Theme;
-    if (stored) {
+    const stored = localStorage.getItem('amline_theme') as Theme | null;
+    if (stored === 'light' || stored === 'dark') {
       setThemeState(stored);
-      document.documentElement.classList.toggle('dark', stored === 'dark');
+      applyThemeToDocument(stored);
     } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
       setThemeState('dark');
-      document.documentElement.classList.add('dark');
+      applyThemeToDocument('dark');
     }
   }, []);
 
-  const setTheme = (newTheme: Theme) => {
+  const setTheme = useCallback((newTheme: Theme) => {
     setThemeState(newTheme);
-    localStorage.setItem('amline_theme', newTheme);
-    document.documentElement.classList.toggle('dark', newTheme === 'dark');
-  };
+    applyThemeToDocument(newTheme);
+  }, []);
 
-  const toggleTheme = () => {
-    setTheme(theme === 'light' ? 'dark' : 'light');
-  };
+  const toggleTheme = useCallback(() => {
+    setThemeState((prev) => {
+      const next = prev === 'light' ? 'dark' : 'light';
+      applyThemeToDocument(next);
+      return next;
+    });
+  }, []);
 
-  const value = { theme, toggleTheme, setTheme };
-
-  if (!mounted) {
-    return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
-  }
-
-  return (
-    <ThemeContext.Provider value={value}>
-      {children}
-    </ThemeContext.Provider>
+  const value = useMemo(
+    () => ({ theme, toggleTheme, setTheme }),
+    [theme, toggleTheme, setTheme]
   );
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {
@@ -63,5 +77,5 @@ export function useTheme() {
 
 export function useClientTheme() {
   const context = useContext(ThemeContext);
-  return context || defaultValue;
+  return context ?? defaultValue;
 }

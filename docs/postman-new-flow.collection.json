@@ -1,0 +1,312 @@
+{
+  "info": {
+    "name": "Amline New Flow APIs",
+    "_postman_id": "8f7d8b4d-ef4f-4e73-9c64-0e6d5a9f20a1",
+    "description": "Collection for new contract flow endpoints implemented in /api.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "token", "value": "" },
+    { "key": "contract_id", "value": "" },
+    { "key": "party_id", "value": "" },
+    { "key": "signer_id", "value": "" },
+    { "key": "witness_member_id", "value": "" },
+    { "key": "sign_otp_code", "value": "" },
+    { "key": "witness_otp_code", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Contracts Start",
+      "item": [
+        {
+          "name": "POST /contracts/start",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contract_type\": \"RENT\",\n  \"contract_subtype\": \"DEPOSIT_AND_RENT\",\n  \"title\": \"قرارداد تستی\",\n  \"parties\": []\n}"
+            },
+            "url": "{{baseUrl}}/contracts/start"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let body = {};",
+                  "try { body = pm.response.json(); } catch(e) {}",
+                  "if (body.contract_id) pm.collectionVariables.set('contract_id', body.contract_id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Party Management",
+      "item": [
+        {
+          "name": "POST /contracts/{id}/party/landlord",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"party_type\": \"INDIVIDUAL\",\n  \"members\": [\n    {\n      \"first_name\": \"مالک\",\n      \"last_name\": \"اول\",\n      \"national_id\": \"0011111111\",\n      \"mobile\": \"09120000011\",\n      \"role_in_party\": \"OWNER\"\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/contracts/{{contract_id}}/party/landlord"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let body = {};",
+                  "try { body = pm.response.json(); } catch(e) {}",
+                  "if (body.party_id) pm.collectionVariables.set('party_id', body.party_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /contracts/{id}/party/landlord/set",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/contracts/{{contract_id}}/party/landlord/set"
+          }
+        },
+        {
+          "name": "POST /contracts/{id}/party/tenant",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"party_type\": \"INDIVIDUAL\",\n  \"members\": [\n    {\n      \"first_name\": \"مستاجر\",\n      \"last_name\": \"اول\",\n      \"national_id\": \"0022222222\",\n      \"mobile\": \"09120000022\",\n      \"role_in_party\": \"TENANT\"\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/contracts/{{contract_id}}/party/tenant"
+          }
+        },
+        {
+          "name": "POST /contracts/{id}/party/tenant/set",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/contracts/{{contract_id}}/party/tenant/set"
+          }
+        },
+        {
+          "name": "PATCH /contracts/{id}/party/{party_id}",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"share_percentage\": 100\n}" },
+            "url": "{{baseUrl}}/contracts/{{contract_id}}/party/{{party_id}}"
+          }
+        },
+        {
+          "name": "DELETE /contracts/{id}/party/{party_id}",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/contracts/{{contract_id}}/party/{{party_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contract Data",
+      "item": [
+        {
+          "name": "POST /contracts/{id}/home-info",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"property_type\": \"APARTMENT\",\n  \"usage_type\": \"RESIDENTIAL\",\n  \"province\": \"تهران\",\n  \"city\": \"تهران\",\n  \"address\": \"خیابان ولیعصر\",\n  \"postal_code\": \"1234567890\",\n  \"total_area\": 100,\n  \"possession_status\": \"READY\"\n}"
+            },
+            "url": "{{baseUrl}}/contracts/{{contract_id}}/home-info"
+          }
+        },
+        {
+          "name": "POST /contracts/{id}/dating",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"effective_start_date\": \"2026-05-01\",\n  \"effective_end_date\": \"2027-05-01\"\n}"
+            },
+            "url": "{{baseUrl}}/contracts/{{contract_id}}/dating"
+          }
+        },
+        {
+          "name": "POST /contracts/{id}/mortgage",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deposit_amount\": 500000000,\n  \"total_amount\": 500000000,\n  \"payment_type\": \"INSTALLMENT\",\n  \"settlement_mode\": \"INSTALLMENT\"\n}"
+            },
+            "url": "{{baseUrl}}/contracts/{{contract_id}}/mortgage"
+          }
+        },
+        {
+          "name": "POST /contracts/{id}/renting",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monthly_rent_amount\": 15000000,\n  \"rent_due_day_of_month\": 5,\n  \"rent_start_date\": \"2026-05-01\",\n  \"rent_end_date\": \"2027-05-01\",\n  \"total_amount\": 680000000\n}"
+            },
+            "url": "{{baseUrl}}/contracts/{{contract_id}}/renting"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Signing",
+      "item": [
+        {
+          "name": "POST /contracts/{id}/sign",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"party_id\": \"{{party_id}}\"\n}" },
+            "url": "{{baseUrl}}/contracts/{{contract_id}}/sign"
+          }
+        },
+        {
+          "name": "POST /contracts/{id}/sign/verify",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"otp_code\": \"{{sign_otp_code}}\",\n  \"party_id\": \"{{party_id}}\"\n}"
+            },
+            "url": "{{baseUrl}}/contracts/{{contract_id}}/sign/verify"
+          }
+        },
+        {
+          "name": "POST /contracts/{id}/sign/set",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/contracts/{{contract_id}}/sign/set"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Witness",
+      "item": [
+        {
+          "name": "POST /contracts/{id}/add-witness",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/contracts/{{contract_id}}/add-witness"
+          }
+        },
+        {
+          "name": "POST /contracts/{id}/witness/send-otp",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"رضا\",\n  \"last_name\": \"رضایی\",\n  \"mobile\": \"09120000033\",\n  \"national_id\": \"0033333333\"\n}"
+            },
+            "url": "{{baseUrl}}/contracts/{{contract_id}}/witness/send-otp"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let body = {};",
+                  "try { body = pm.response.json(); } catch(e) {}",
+                  "if (body.witness_member_id) pm.collectionVariables.set('witness_member_id', body.witness_member_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /contracts/{id}/witness/verify",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"witness_member_id\": \"{{witness_member_id}}\",\n  \"otp_code\": \"{{witness_otp_code}}\"\n}"
+            },
+            "url": "{{baseUrl}}/contracts/{{contract_id}}/witness/verify"
+          }
+        }
+      ]
+    },
+    {
+      "name": "List",
+      "item": [
+        {
+          "name": "GET /contracts/list",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/contracts/list?page=1&page_size=20"
+          }
+        }
+      ]
+    }
+  ]
+}
+

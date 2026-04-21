@@ -3,109 +3,270 @@
 @tailwind utilities;
 
 :root {
-  --primary: #0d9488;
-  --success: #10B981;
-  --error: #EF4444;
-  --warning: #F59E0B;
+  --primary: #059669;
+  --primary-dark: #047857;
+  --primary-soft: #d1fae5;
+  --success: #10b981;
+  --error: #ef4444;
+  --warning: #f59e0b;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
+  --shadow-soft: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --surface-50: #f8fafc;
+  --surface-100: #f1f5f9;
+  --surface-200: #e2e8f0;
+  --text-muted: #64748b;
+  --ui-ring: rgba(37, 99, 235, 0.35);
 }
 
 .dark {
-  --primary: #14b8a6;
+  --primary: #10b981;
+  --primary-dark: #059669;
+  --primary-soft: #064e3b;
+  --shadow-soft: 0 8px 24px rgba(2, 6, 23, 0.5);
+  --surface-50: #020617;
+  --surface-100: #0f172a;
+  --surface-200: #1e293b;
+  --text-muted: #94a3b8;
+}
+
+#page-main {
+  scroll-margin-top: 6rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+@layer components {
+  /* پرش به محتوا — تا فوکوس کیبورد دیده نمی‌شود */
+  .skip-link {
+    @apply absolute w-px h-px p-0 -m-px overflow-hidden whitespace-nowrap border-0;
+    clip: rect(0, 0, 0, 0);
+  }
+  .skip-link:focus {
+    @apply fixed z-[100] top-4 right-4 left-auto m-0 w-auto h-auto min-w-[12rem] p-3 rounded-xl bg-primary text-white text-sm font-black shadow-xl overflow-visible border-0 outline-none ring-2 ring-white/30;
+    clip: auto;
+  }
+}
+
+@layer base {
+  /* متغیرهای --font-* روی <html> از next/font تزریق می‌شوند؛ اینجا کل درخت یک دست فونت فارسی می‌گیرد */
+  html {
+    font-family: var(--font-vazirmatn), Tahoma, "Segoe UI", sans-serif;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-surface-50 text-slate-900 dark:text-slate-200 selection:bg-primary/30;
+    letter-spacing: normal;
+  }
+
+  /* بدون ارث‌بری، input/button فونت سیستم می‌گیرند و با متن فارسی ناهماهنگ می‌شوند */
+  button,
+  input,
+  textarea,
+  select {
+    font-family: inherit;
+  }
+
+  /* اعداد و لاتین در فیلدهای مونو/انگلیسی با کلاس font-mono و font-en کنترل می‌شوند */
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono), ui-monospace, monospace;
+  }
+
+  * {
+    @apply border-slate-200 dark:border-slate-700;
+  }
+
+  *:focus-visible {
+    @apply outline-none ring-2 ring-primary/40 ring-offset-2 ring-offset-white dark:ring-primary/50 dark:ring-offset-slate-950;
+  }
 }
 
 @layer components {
   .btn-primary {
-    @apply bg-teal-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-teal-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
-  }
-
-  .dark .btn-primary {
-    @apply bg-teal-500 hover:bg-teal-400;
+    @apply relative overflow-hidden bg-gradient-to-b from-primary to-primary-700 text-white px-6 py-3.5 rounded-2xl font-black
+      hover:from-primary-600 hover:to-primary-800 active:scale-[0.98]
+      transition-all duration-200 ease-out
+      shadow-lg shadow-primary/25 dark:shadow-primary/35
+      ring-1 ring-white/20 dark:ring-white/10
+      disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100
+      flex items-center justify-center gap-2;
   }
 
   .btn-secondary {
-    @apply bg-gray-100 text-gray-700 px-4 py-2 rounded-lg font-medium hover:bg-gray-200 transition-colors;
+    @apply bg-white/95 dark:bg-slate-800/95 text-slate-800 dark:text-slate-100 px-6 py-3.5 rounded-2xl font-black
+      border border-slate-200/90 dark:border-slate-600/90
+      shadow-md shadow-slate-900/5 dark:shadow-none
+      hover:bg-slate-50 dark:hover:bg-slate-700/90 hover:border-slate-300 dark:hover:border-slate-500
+      active:scale-[0.98] transition-all duration-200 ease-out
+      flex items-center justify-center gap-2;
   }
 
-  .dark .btn-secondary {
-    @apply bg-gray-700 text-gray-200 hover:bg-gray-600;
-  }
-
-  .btn-danger {
-    @apply bg-red-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-red-600 transition-colors;
+  .btn-ghost {
+    @apply bg-transparent text-slate-600 dark:text-slate-400 px-4 py-2 rounded-xl font-bold
+      hover:bg-slate-100/90 dark:hover:bg-slate-800/80 transition-colors duration-200 active:scale-[0.98];
   }
 
   .input-field {
-    @apply w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent;
+    @apply w-full px-5 py-3.5 bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-600/90
+      rounded-2xl text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-bold
+      shadow-sm shadow-slate-900/5 dark:shadow-none
+      focus:outline-none focus:ring-2 focus:ring-primary/35 focus:border-primary focus:shadow-md focus:shadow-primary/10
+      transition-all duration-200;
   }
 
-  .dark .input-field {
-    @apply bg-gray-800 border-gray-600 text-white;
+  .card-modern {
+    @apply bg-white dark:bg-slate-900/95 rounded-[2rem] md:rounded-[2.5rem]
+      border border-slate-200/80 dark:border-slate-700/80
+      shadow-elevated dark:shadow-elevated-dark
+      p-8 transition-all duration-300 ease-out
+      hover:border-slate-300/90 dark:hover:border-slate-600 hover:shadow-lg;
   }
 
-  .card {
-    @apply bg-white rounded-xl shadow-sm border border-gray-100 p-6;
+  .glass-card {
+    @apply bg-white/85 dark:bg-slate-900/85 backdrop-blur-2xl
+      border border-white/60 dark:border-slate-700/80
+      shadow-elevated dark:shadow-elevated-dark
+      rounded-[2rem] md:rounded-[2.5rem] p-8
+      transition-all duration-300 ease-out;
   }
 
-  .dark .card {
-    @apply bg-gray-800 border-gray-700;
+  /* آیکون داخل کارت / تایل */
+  .icon-tile {
+    @apply flex items-center justify-center rounded-2xl bg-gradient-to-br from-white to-slate-50 dark:from-slate-800 dark:to-slate-900
+      border border-slate-200/90 dark:border-slate-600/50
+      text-primary shadow-sm shadow-slate-900/5;
+  }
+
+  .icon-tile-lg {
+    @apply icon-tile size-16 sm:size-[4.25rem];
+  }
+
+  .section-heading {
+    @apply text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight;
+  }
+
+  .section-subtitle {
+    @apply text-sm md:text-base text-slate-500 dark:text-slate-400 font-medium;
+  }
+
+  .panel {
+    @apply rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-6 md:p-8;
+  }
+
+  .panel-muted {
+    @apply rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 p-4;
+  }
+
+  .tab-chip {
+    @apply px-4 py-2 rounded-xl text-sm font-bold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300;
+  }
+
+  .tab-chip-active {
+    @apply bg-primary text-white shadow-lg shadow-primary/20;
+  }
+
+  .skeleton-block {
+    @apply animate-pulse rounded-2xl bg-slate-200/70 dark:bg-slate-800/70;
+  }
+
+  .empty-state {
+    @apply rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-700 bg-transparent p-10 text-center;
+  }
+
+  .glass-card-hover {
+    @apply transition-all duration-300 ease-out hover:bg-white dark:hover:bg-slate-900/95
+      hover:border-primary/25 dark:hover:border-primary/30 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10;
   }
 
   .status-badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+    @apply inline-flex items-center px-4 py-1.5 rounded-full text-[10px] font-black tracking-wider shadow-sm border border-transparent;
   }
+
+  .status-badge-success {
+    @apply bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900/60;
+  }
+
+  .status-badge-warning {
+    @apply bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/60;
+  }
+
+  .status-badge-error {
+    @apply bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900/60;
+  }
+
+  .status-badge-info {
+    @apply bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-900/60;
+  }
+
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-blue-500 to-cyan-500;
+  }
+}
+
+/* Custom Utilities */
+.shadow-glass {
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
 }
 
 /* Animations */
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
 @keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-in {
-  animation: fade-in 0.3s ease-out;
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-fade-up {
-  animation: fade-up 0.4s ease-out;
+  animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.stagger-1 {
-  animation-delay: 0.1s;
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-.stagger-2 {
-  animation-delay: 0.2s;
+.animate-fade-in {
+  animation: fade-in 1s ease-out forwards;
 }
 
-.stagger-3 {
-  animation-delay: 0.3s;
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
 }
 
-.stagger-4 {
-  animation-delay: 0.4s;
+.animate-float {
+  animation: float 6s ease-in-out infinite;
 }
 
-.stagger-5 {
-  animation-delay: 0.5s;
+@keyframes pulse-soft {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.05); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
-.gradient-text {
-  @apply bg-clip-text text-transparent bg-gradient-to-r from-teal-600 to-cyan-600;
+.animate-pulse-soft {
+  animation: pulse-soft 3s ease-in-out infinite;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-slate-50 dark:bg-slate-950;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-200 dark:bg-slate-800 rounded-full hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors;
 }

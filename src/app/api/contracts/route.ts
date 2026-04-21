@@ -11,7 +11,14 @@ export async function GET(req: NextRequest) {
         const pageSize = Math.min(100, parseInt(searchParams.get('page_size') ?? '20'));
         const status = searchParams.get('status');
         const contractType = searchParams.get('contract_type');
-        const where = { createdBy: user.id, ...(status && { status }), ...(contractType && { contractType }) };
+        const all = searchParams.get('all') === 'true';
+        if (all && user.role !== 'ADMIN') return apiError('E7005', 'دسترسی ادمین لازم است', 403);
+
+        const where = {
+            ...(!all && { createdBy: user.id }),
+            ...(status && { status }),
+            ...(contractType && { contractType }),
+        };
         const [items, total] = await Promise.all([
             prisma.contract.findMany({
                 where, orderBy: { createdAt: 'desc' }, skip: (page - 1) * pageSize, take: pageSize,
@@ -33,11 +40,27 @@ export async function POST(req: NextRequest) {
         const { contract_type, contract_subtype, title, requires_tracking = false } = await req.json();
         if (!contract_type) return apiError('E2001', 'نوع قرارداد الزامی است', 400);
         const contract = await prisma.contract.create({
-            data: { contractType: contract_type, contractSubtype: contract_subtype, title, status: 'DRAFT', createdBy: user.id, requiresTrackingCheck: requires_tracking },
+            data: { contractType: contract_type, contractSubtype: contract_subtype, title: title, status: 'DRAFT', createdBy: user.id, requiresTrackingCheck: requires_tracking },
         });
-        await prisma.contractVersion.create({ data: { contractId: contract.id, version: 1, isLocked: false } });
+        
+        // Initial version with integrity tracking
+        await prisma.contractVersion.create({ 
+            data: { 
+                contractId: contract.id, 
+                version: 1, 
+                isLocked: false,
+            } 
+        });
+
         await prisma.auditLog.create({
-            data: { contractId: contract.id, userId: user.id, action: 'CONTRACT_CREATED', newState: 'DRAFT', ip: req.headers.get('x-forwarded-for') ?? undefined },
+            data: { 
+                contractId: contract.id, 
+                userId: user.id, 
+                action: 'CONTRACT_CREATED', 
+                newState: 'DRAFT', 
+                ip: req.headers.get('x-forwarded-for') ?? req.headers.get('remote-addr') ?? undefined,
+                userAgent: req.headers.get('user-agent') ?? undefined
+            },
         });
         return apiResponse({ contract_id: contract.id, status: contract.status, created_at: contract.createdAt }, 201);
     } catch (e) {

@@ -90,6 +90,14 @@ export function getStatusColor(status: ContractStatus): string {
   return STATUS_DISPLAY_MAP[status]?.color || 'gray';
 }
 
+export function getStatusBadgeClass(status: ContractStatus): string {
+  const color = getStatusColor(status);
+  if (color === 'green') return 'status-badge-success';
+  if (color === 'yellow' || color === 'orange') return 'status-badge-warning';
+  if (color === 'red' || color === 'dark-red' || color === 'dark') return 'status-badge-error';
+  return 'status-badge-info';
+}
+
 export function canTransition(from: ContractStatus, to: ContractStatus): boolean {
   return CONTRACT_STATE_MACHINE.some((t) => t.from === from && t.to === to);
 }

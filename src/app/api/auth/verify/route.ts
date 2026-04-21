@@ -30,7 +30,13 @@ export async function POST(req: NextRequest) {
         if (!user) user = await prisma.user.create({ data: { mobile, kycLevel: 1 } });
         await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
 
-        return apiResponse({ token: createToken(user.id), userId: user.id, mobile: user.mobile, kycLevel: user.kycLevel });
+        return apiResponse({
+            token: createToken(user.id),
+            userId: user.id,
+            mobile: user.mobile,
+            kycLevel: user.kycLevel,
+            role: user.role,
+        });
     } catch (e) {
         console.error(e);
         return apiError('E_INTERNAL', 'خطای داخلی سرور', 500);

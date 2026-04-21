@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>املاین - پلتفرم نهایی قرارداد املاک</title>
+  <title>املاین - مرجع بصری (demo) — هم‌راستا با پروژه Next.js</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn-font@v33.003/dist/font-face.css">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -14,7 +14,7 @@
     .hero { text-align: center; margin-bottom: 40px; }
     .subtitle { color: #666; font-size: 1.3rem; margin-bottom: 20px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 30px 0; }
-    .card { background: white; padding: 25px; border-radius: 16px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.1); transition: all 0.3s; border: 1px solid #e2e8f0; }
+    .card { background: white; padding: 25px; border-radius: 16px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.1); transition: all 0.3s; border: 1px solid #e2e8f0; text-decoration: none; color: inherit; display: block; }
     .card:hover { transform: translateY(-5px); box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
     .card-icon { font-size: 3rem; margin-bottom: 15px; }
     .card-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 8px; }
@@ -43,105 +43,51 @@
     .server-info { background: #fef3c7; border: 1px solid #f59e0b; padding: 20px; border-radius: 12px; margin: 30px 0; text-align: center; }
     .server-info h3 { color: #92400e; margin-bottom: 10px; }
     .server-info p { color: #78350f; }
+    .note { font-size: 0.85rem; color: #64748b; margin-top: 8px; }
     @media (max-width: 768px) { .grid { grid-template-columns: repeat(2, 1fr); } .features { grid-template-columns: repeat(2, 1fr); } .status-grid { grid-template-columns: repeat(3, 1fr); } }
   </style>
 </head>
 <body>
-  <button class="dark-toggle" onclick="document.body.classList.toggle('dark')">🌙</button>
-  
+  <button type="button" class="dark-toggle" onclick="document.body.classList.toggle('dark')" aria-label="تغییر حالت تیره">🌙</button>
+
   <div class="container">
     <div class="hero">
       <h1>املاین 🏠</h1>
-      <p class="subtitle">پلتفرم نهایی قرارداد املاک ایران - نسخه ۱.۰</p>
-      <p style="color: #64748b; font-size: 1rem; margin-bottom: 20px;">طراحی شده با ۲۰ موتور، ۲۷ وضعیت، و ۱۷ مرحله ویزارد</p>
+      <p class="subtitle">پلتفرم نهایی قرارداد املاک ایران — نسخه ۱.۰</p>
+      <p style="color: #64748b; font-size: 1rem; margin-bottom: 20px;">۲۰ موتور خدمات، ۲۷ وضعیت، و ۱۷ مرحلهٔ ویزارد (در اپ اصلی Next.js)</p>
     </div>
 
     <div class="grid">
-      <div class="card">
-        <div class="card-icon">📝</div>
-        <div class="card-title">قرارداد جدید</div>
-        <div class="card-desc">ایجاد قرارداد با ویزارد ۱۷ مرحله‌ای</div>
-      </div>
-      <div class="card">
-        <div class="card-icon">📋</div>
-        <div class="card-title">قراردادها</div>
-        <div class="card-desc">مدیریت و پیگیری قراردادهای شما</div>
-      </div>
-      <div class="card">
-        <div class="card-icon">🧮</div>
-        <div class="card-title">ماشین حساب</div>
-        <div class="card-desc">محاسبه آنلاین کمیسیون</div>
-      </div>
-      <div class="card">
-        <div class="card-icon">💼</div>
-        <div class="card-title">ثبت نیاز</div>
-        <div class="card-desc">ارسال درخواست ملکی</div>
-      </div>
-      <div class="card">
-        <div class="card-icon">🎧</div>
-        <div class="card-title">پشتیبانی</div>
-        <div class="card-desc">تماس با تیم املاین</div>
-      </div>
-      <div class="card">
-        <div class="card-icon">⚙️</div>
-        <div class="card-title">تنظیمات</div>
-        <div class="card-desc">پروفایل و دارک مود</div>
-      </div>
+      <a href="/contracts/new" class="card"><div class="card-icon">📝</div><div class="card-title">قرارداد جدید</div><div class="card-desc">ویزارد ۱۷ مرحله‌ای</div></a>
+      <a href="/contracts" class="card"><div class="card-icon">📋</div><div class="card-title">قراردادها</div><div class="card-desc">مدیریت و پیگیری</div></a>
+      <a href="/commission/calculate" class="card"><div class="card-icon">🧮</div><div class="card-title">محاسبه کمیسیون</div><div class="card-desc">کمیسیون و مالیات</div></a>
+      <a href="/leads" class="card"><div class="card-icon">💼</div><div class="card-title">ثبت نیاز</div><div class="card-desc">درخواست ملکی</div></a>
+      <a href="/support" class="card"><div class="card-icon">🎧</div><div class="card-title">پشتیبانی</div><div class="card-desc">تیکت و تماس</div></a>
+      <a href="/settings" class="card"><div class="card-icon">⚙️</div><div class="card-title">تنظیمات</div><div class="card-desc">پروفایل و ظاهر</div></a>
     </div>
 
     <div style="text-align: center; margin: 40px 0;">
       <a href="/contracts/new" class="btn">شروع قرارداد جدید</a>
-      <a href="/calculator" class="btn btn-secondary">محاسبه کمیسیون</a>
+      <a href="/commission/calculate" class="btn btn-secondary">محاسبه کمیسیون</a>
+      <p class="note">مسیر رسمی ماشین‌حساب: <code>/commission/calculate</code> — <code>/calculator</code> فقط ریدایرکت است.</p>
     </div>
 
     <div style="background: white; padding: 30px; border-radius: 16px; margin: 40px 0;">
-      <h2>امکانات پلتفرم نهایی</h2>
+      <h2>امکانات پلتفرم (مرجع محتوا)</h2>
       <div class="features">
-        <div class="feature">
-          <div class="feature-icon">✅</div>
-          <div class="feature-title">۱۲ نوع قرارداد</div>
-          <div class="feature-desc">اجاره، فروش، مشارکت و...</div>
-        </div>
-        <div class="feature">
-          <div class="feature-icon">✅</div>
-          <div class="feature-title">۱۷ مرحله ویزارد</div>
-          <div class="feature-desc">فرآیند کامل ایجاد قرارداد</div>
-        </div>
-        <div class="feature">
-          <div class="feature-icon">✅</div>
-          <div class="feature-title">۲۷ وضعیت</div>
-          <div class="feature-desc">State Machine پیشرفته</div>
-        </div>
-        <div class="feature">
-          <div class="feature-icon">✅</div>
-          <div class="feature-title">۲۰ موتور</div>
-          <div class="feature-desc">یکپارچه‌سازی کامل</div>
-        </div>
-        <div class="feature">
-          <div class="feature-icon">✅</div>
-          <div class="feature-title">امضای OTP</div>
-          <div class="feature-desc">دیجیتال و قانونی</div>
-        </div>
-        <div class="feature">
-          <div class="feature-icon">✅</div>
-          <div class="feature-title">محاسبه کمیسیون</div>
-          <div class="feature-desc">خودکار با VAT</div>
-        </div>
-        <div class="feature">
-          <div class="feature-icon">✅</div>
-          <div class="feature-title">دارک مود</div>
-          <div class="feature-desc">تجربه کاربری مدرن</div>
-        </div>
-        <div class="feature">
-          <div class="feature-icon">✅</div>
-          <div class="feature-title">اعتبارسنجی پیشرفته</div>
-          <div class="feature-desc">کد ملی، موبایل، و...</div>
-        </div>
+        <div class="feature"><div class="feature-icon">✅</div><div class="feature-title">۱۲ نوع قرارداد</div><div class="feature-desc">اجاره، فروش، مشارکت و…</div></div>
+        <div class="feature"><div class="feature-icon">✅</div><div class="feature-title">۱۷ مرحله ویزارد</div><div class="feature-desc">فرآیند کامل ایجاد قرارداد</div></div>
+        <div class="feature"><div class="feature-icon">✅</div><div class="feature-title">۲۷ وضعیت</div><div class="feature-desc">State Machine</div></div>
+        <div class="feature"><div class="feature-icon">✅</div><div class="feature-title">۲۰ موتور خدمات</div><div class="feature-desc">یکپارچه‌سازی</div></div>
+        <div class="feature"><div class="feature-icon">✅</div><div class="feature-title">امضای OTP</div><div class="feature-desc">دیجیتال</div></div>
+        <div class="feature"><div class="feature-icon">✅</div><div class="feature-title">کمیسیون + VAT</div><div class="feature-desc">محاسبه خودکار</div></div>
+        <div class="feature"><div class="feature-icon">✅</div><div class="feature-title">دارک مود</div><div class="feature-desc">تم تیره/روشن</div></div>
+        <div class="feature"><div class="feature-icon">✅</div><div class="feature-title">اعتبارسنجی</div><div class="feature-desc">کد ملی، موبایل</div></div>
       </div>
     </div>
 
     <div style="background: #f0fdfa; padding: 25px; border-radius: 16px; margin: 40px 0;">
-      <h2>وضعیت‌های قرارداد</h2>
+      <h2>نمونه وضعیت‌ها (نمایشی)</h2>
       <div class="status-grid">
         <div class="status status-draft">پیش‌نویس</div>
         <div class="status status-pending">در انتظار</div>
@@ -157,17 +103,15 @@
     </div>
 
     <div class="server-info">
-      <h3>🚀 سرور پلتفرم اجرا شده!</h3>
-      <p>نسخه نهایی پلتفرم املاین در آدرس زیر قابل دسترسی است:</p>
-      <p style="font-size: 1.2rem; font-weight: bold; margin: 10px 0;">http://localhost:3008</p>
-      <p style="font-size: 0.9rem;">برای تست کامل، مرورگر خود را باز کنید و به این آدرس بروید.</p>
+      <h3>🚀 اجرای اپ Next.js</h3>
+      <p>پیش‌فرض پروژه: <strong>http://localhost:3000</strong> (`npm run dev -p 3000`)</p>
+      <p class="note">این فایل HTML استاتیک است؛ برای UI کامل از همان آدرس اپ استفاده کنید.</p>
     </div>
 
     <div style="text-align: center; margin-top: 50px; color: #64748b; font-size: 0.9rem;">
-      <p>پلتفرم قرارداد املاین - نسخه ۱.۰</p>
-      <p>طراحی شده بر اساس MASTER_SPEC - پیاده‌سازی شده با Next.js ۱۴، TypeScript، و Tailwind CSS</p>
-      <p>مسیر پروژه: D:\Projects\winsurf\amline-contract-platform</p>
-      <p>© ۲۰۲۶ املاین - تمامی حقوق محفوظ است</p>
+      <p>پلتفرم قرارداد املاین — نسخه ۱.۰</p>
+      <p>Next.js ۱۴، TypeScript، Tailwind — مسیر: <code>amline-contract-platform</code></p>
+      <p>© ۲۰۲۶ املاین</p>
     </div>
   </div>
 </body>
